@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-foreground: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-line: var(--border-color);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --header-height: 4.5rem;
+}
+
+:root,
+[data-theme="light"] {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --text-primary: #202124;
+  --text-secondary: #6d6e70;
+  /* #e65347 brand red, darkened slightly to meet WCAG AA contrast:
+     accent-on-background/surface >= 4.5:1 and white-on-accent >= 4.5:1. */
+  --accent: #c8362c;
+  --on-accent: #ffffff;
+  --border-color: #e5e4df;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #171819;
+  --surface: #222426;
+  --text-primary: #f2f0ec;
+  --text-secondary: #a4a5a5;
+  --accent: #ff665a;
+  --on-accent: #171819;
+  --border-color: #343638;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    max-width: 100%;
+    overflow-x: clip;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd,
+  blockquote {
+    text-wrap: pretty;
+  }
+
+  body {
+    overflow-wrap: break-word;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--surface);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* Focus stays visible even on accent-colored controls. */
+  :where(button, a, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 0;
+  }
+
+  /* Touch-friendly minimum target size for standalone controls. */
+  :where(button, [role="button"], summary) {
+    touch-action: manipulation;
+  }
+}
+
+@layer utilities {
+  .container-page {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .section-padding {
+    padding-block: 5rem;
+  }
+
+  .section-anchor {
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+  }
+
+  .text-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .text-display {
+    font-size: clamp(2.75rem, 8vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+
+  .text-section-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+}
+
+@media (min-width: 768px) {
+  .container-page {
+    padding-inline: 2rem;
+  }
+
+  .section-padding {
+    padding-block: 7.5rem;
+  }
+}
+
+/*
+ * Scroll reveal.
+ * Content is visible by default (SSR, no-JS, failed hydration, reduced motion).
+ * Hiding only applies while `data-reveal="pending"`, which is only ever set
+ * client-side, and only for users without `prefers-reduced-motion`.
+ * Only `opacity` and `transform` are animated, so there is no layout shift.
+ */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-rise-in {
+    animation: rise-in 0.5s ease-out both;
+    animation-delay: var(--rise-delay, 0ms);
+  }
+
+  .reveal {
+    transition:
+      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .reveal[data-reveal="pending"] {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  .reveal[data-reveal="visible"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal,
+  .reveal[data-reveal="pending"],
+  .animate-rise-in {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

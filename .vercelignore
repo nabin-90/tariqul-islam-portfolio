@@ -1,0 +1,22 @@
+# Phase 12 — deployment isolation.
+# These rules keep local-only development artifacts out of Vercel uploads.
+# Vercel performs its own clean install + build; nothing below is needed at runtime.
+
+# Local-only assets: temporary development photograph + local-only DEMO CV.
+# Never deploy these; production uses committed public/ assets only.
+local-assets/
+
+# Local build output. Never deploy a local .next directory from this machine.
+.next/
+out/
+build/
+
+# Local environment files (server-only secrets live here in development).
+# No real credentials are stored in this repository.
+.env*
+
+# Local caches, logs, keys and generated build info.
+node_modules/
+*.log
+*.tsbuildinfo
+*.pem

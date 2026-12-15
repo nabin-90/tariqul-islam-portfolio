@@ -1,0 +1,65 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# local env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+.env.production
+.env*.local
+
+# ---------------------------------------------------------------------------
+# Phase 10 — local-only assets. NEVER commit. NEVER deploy to production.
+# ---------------------------------------------------------------------------
+# Local-only profile photograph (temporary dev photo; NOT for production)
+/local-assets/profile/*.webp
+/local-assets/profile/*.png
+/local-assets/profile/*.jpg
+/local-assets/profile/*.jpeg
+/local-assets/profile/*.avif
+# Local-only DEMO CV (watermarked SAMPLE; not an official/approved CV)
+# Demo asset path — must never be committed or deployed:
+/local-assets/cv-demo/tariqul-islam-demo-cv.pdf
+/local-assets/cv-demo/*.pdf
+# Catch-all for any other local-only artifacts (README.md files still tracked)
+/local-assets/**/*.webp
+/local-assets/**/*.pdf
+
+# ---------------------------------------------------------------------------
+# Phase 12 — full local-assets isolation.
+# Only the README documentation placeholders are tracked; every other file in
+# local-assets/ (temporary photo, demo CV, any future dev artifact) is ignored.
+# Combined with .vercelignore and outputFileTracingExcludes, these files can
+# neither be committed nor traced into a deployment.
+# ---------------------------------------------------------------------------
+/local-assets/*
+!/local-assets/README.md
+!/local-assets/profile/
+!/local-assets/cv-demo/
+/local-assets/profile/*
+!/local-assets/profile/README.md
+/local-assets/cv-demo/*
+!/local-assets/cv-demo/README.md
