@@ -7,18 +7,16 @@ export const experienceCopy: SectionCopy = {
 };
 
 /**
- * Phase 10 — verified client content migration (source: Profile.pdf).
+ * Phase 17.3 — updated from the client's official CV (primary source).
  *
- * All five CONFIRMED employment records. Company, position, dates, location,
- * and responsibilities are preserved accurately from Profile.pdf; only grammar
- * is improved (e.g. parallel tense, capitalization, punctuation). No invented
- * achievements, revenue figures, performance metrics, projects, or awards.
- * `achievements` stays empty: none are supplied.
+ * Six employment records with company, position, dates, location, and
+ * responsibilities as documented in the CV; only minor grammar/tense
+ * normalisation. No achievements, metrics, or job details invented.
  *
- * NOTE on requirement wording: the task names company + title + dates; it
- * lists responsibilities as "supplied in Profile.pdf". Profile.pdf is now
- * available and its per-role responsibilities are reproduced below. `achievements`
- * is empty — nothing invented. See docs/PHASE-10-CONTENT-MIGRATION.md.
+ * RMC Digital is a single record whose relationship to SCG Corporations
+ * ("Sister Concern of SCG Corporations") is preserved exactly as stated
+ * in the CV. Its Jun–Dec 2023 dates overlap the SCG Sales Manager start
+ * (Nov 2023) exactly as documented in the CV; no explanation is added.
  */
 export const experience: ExperienceItem[] = [
   {
@@ -26,7 +24,7 @@ export const experience: ExperienceItem[] = [
     position: "Business Development Manager",
     startDate: "2024-07",
     endDate: "2026-02",
-    location: "Dubai, United Arab Emirates",
+    location: "Limassol, Cyprus",
     responsibilities: [
       "Develop and implement plans to drive company growth and identify new business opportunities.",
       "Build and maintain key client relationships, ensuring satisfaction and identifying upselling opportunities.",
@@ -42,9 +40,9 @@ export const experience: ExperienceItem[] = [
   {
     company: "SCG Corporations",
     position: "Sales Manager",
-    startDate: "2023-12",
-    endDate: "2024-06",
-    location: "House 01, Road 01, Nikunja 02, Dhaka, 1229 Dhaka (Bangladesh)",
+    startDate: "2023-11",
+    endDate: "2024-08",
+    location: "Dhaka, Bangladesh",
     responsibilities: [
       "Developed and implemented sales strategies to meet targets.",
       "Secured new clients and maintained relationships with existing ones.",
@@ -58,11 +56,11 @@ export const experience: ExperienceItem[] = [
     achievements: [],
   },
   {
-    company: "SCG Corporations",
-    position: "Marketing Project Coordinator",
-    startDate: "2022-07",
+    company: "RMC Digital, Sister Concern of SCG Corporations",
+    position: "Project Coordinator",
+    startDate: "2023-06",
     endDate: "2023-12",
-    location: "House 01, Road 01, Nikunja 02, Dhaka, 1229 Dhaka (Bangladesh)",
+    location: "Dhaka, Bangladesh",
     responsibilities: [
       "Assisted in planning and executing digital marketing projects from inception to completion.",
       "Collaborated with cross-functional teams to ensure alignment on project goals and timelines.",
@@ -78,11 +76,30 @@ export const experience: ExperienceItem[] = [
     achievements: [],
   },
   {
+    company: "Cottage Home Care Services",
+    position: "Intake Coordinator",
+    startDate: "2022-12",
+    endDate: "2023-04",
+    location: "New York, United States",
+    responsibilities: [
+      "Received incoming calls, took messages, and delivered correct information.",
+      "Prepared documents with data in spreadsheets and maintained them regularly.",
+      "Created fillable forms and carried out tasks assigned by the manager.",
+      "Followed up with English, Hindi, and Urdu-speaking patients and aides for their documents.",
+      "Called insurance companies to obtain authorizations and resolve related issues.",
+      "Collaborated with the team to achieve the best result.",
+      "Worked with EPace, Medicaid, and Medicare.",
+      "Collected patients' medical histories.",
+      "Followed up on NYIA, DOH, and M11Q forms.",
+    ],
+    achievements: [],
+  },
+  {
     company: "Center of Digital Marketing",
-    position: "Business Development Executive",
+    position: "Customer Relationship Executive",
     startDate: "2021-06",
     endDate: "2022-04",
-    location: "Sector 10, Uttara, Dhaka-1230",
+    location: "Dhaka, Bangladesh",
     responsibilities: [
       "Acted as primary client contact, ensuring effective communication and updates.",
       "Built strong client relationships to enhance satisfaction and retention.",
@@ -96,11 +113,11 @@ export const experience: ExperienceItem[] = [
     achievements: [],
   },
   {
-    company: "Digicon Technologies Ltd",
+    company: "Digicon",
     position: "Customer Service Representative",
     startDate: "2020-08",
     endDate: "2021-05",
-    location: "Khilkhet, Dhaka, Bangladesh",
+    location: "Dhaka, Bangladesh",
     responsibilities: [
       "Received calls and identified customers' problems.",
       "Solved all SIM-related problems for customers within a short time.",

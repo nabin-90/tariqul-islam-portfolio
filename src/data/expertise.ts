@@ -33,4 +33,13 @@ export const expertise: ExpertiseArea[] = [
   { title: "Telecommunications", description: "", icon: "strategy" },
   { title: "Money Management", description: "", icon: "growth" },
   { title: "Motion Graphics", description: "", icon: "delivery" },
+  // Phase 17.3: software/marketing skills added from the official CV.
+  // The CV lists most without proficiency levels, so none are claimed.
+  { title: "Adobe Photoshop", description: "", icon: "delivery" },
+  { title: "Adobe Illustrator", description: "", icon: "delivery" },
+  { title: "Adobe Premiere Pro", description: "", icon: "delivery" },
+  { title: "Adobe After Effects", description: "", icon: "delivery" },
+  { title: "Google Ads", description: "", icon: "growth" },
+  { title: "Facebook Ads", description: "", icon: "growth" },
+  { title: "Social Media", description: "", icon: "relationships" },
 ];

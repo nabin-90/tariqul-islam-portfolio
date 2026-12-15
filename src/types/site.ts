@@ -88,6 +88,13 @@ export interface EducationItem {
   location?: string;
 }
 
+/** Language proficiency exactly as listed in the client's CV (Phase 17.3). */
+export interface LanguageItem {
+  name: string;
+  /** CV-listed skill/level lines; unspecified skills are never filled in. */
+  skills: string[];
+}
+
 export interface Project {
   slug: string;
   title: string;

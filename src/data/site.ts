@@ -6,7 +6,7 @@ import { expertise, expertiseIsSample } from "@/data/expertise";
 import { careerHighlights } from "@/data/highlights";
 import { projects } from "@/data/projects";
 import { testimonials } from "@/data/testimonials";
-import { DEMO_CV_URL } from "@/lib/cv";
+import { CV_PATH } from "@/lib/cv";
 import type { AboutContent, NavItem, Profile } from "@/types/site";
 
 export {
@@ -38,39 +38,37 @@ export const siteConfig = {
 /**
  * Professional summary.
  *
- * Phase 10 requirement: use the actual professional summary from Profile.pdf;
- * improve grammar/readability without adding claims. Reproduced from
- * Profile.pdf "Summary" with only grammar fixes (spacing, "&amp;" -> "&",
- * punctuation); NO new claims, achievements, metrics, or qualifications.
- * (PDF source had a missing space before "My key strengths".)
+ * Phase 17.3: reproduced from the "About Me" section of the client's
+ * official CV (primary source). No new claims, achievements, metrics,
+ * or qualifications added.
  */
 const professionalSummary =
-  "Business Development Manager with 5+ years of experience in business development, sales, client relationship management, strategic partnerships, and digital marketing. I specialize in identifying growth opportunities, acquiring and retaining clients, developing sales strategies, building strategic partnerships, and driving revenue growth. My key strengths include B2B & B2C Sales, Lead Generation, Business Negotiation, CRM, Client Relations, Sales Team Leadership, Market Analysis, and Proposal Development. I'm passionate about building strong business relationships, creating value, and turning opportunities into sustainable growth. Open to connecting with professionals, businesses, and potential partners for new opportunities and collaborations.";
+  "I have built my career in Customer Service, Telesales, Business Development, and Sales Management with Creative Marketing. I am passionate about growing businesses and use my sales expertise and creative marketing skills to drive success. I enjoy helping companies reach their goals and am always eager to take on new challenges.";
 
 export const profile: Profile = {
-  // Phase 10: confirmed client identity.
+  // Confirmed client identity.
   name: "Tariqul Islam",
   role: "Business Development Manager",
   label: "Business Development",
-  // Full approved summary — kept in About only (see `about.biography`).
+  // Full CV summary — kept in About only (see `about.biography`).
   introduction: professionalSummary,
-  // Phase 14: short approved introduction for the Hero; deliberately shorter
-  // than `introduction` so the two sections no longer duplicate the same text.
+  // Phase 17.3: short introduction for the Hero, drawn only from the CV
+  // summary above so the two sections no longer duplicate the same text.
   heroIntroduction:
-    "Business Development Manager with 5+ years of experience in business development, sales, and building strong client relationships.",
+    "Business Development Manager with experience across customer service, sales management and creative marketing.",
   location: contactDetails.location,
-  // Phase 10 local-only profile photo. Served in development ONLY from
-  // `local-assets/profile/` via /api/local-photo; never in production and
-  // never inside public/. null renders the neutral portrait placeholder.
-  // See src/components/sections/hero-section.tsx + local-assets/README.md.
-  image: null,
-  // Phase 10: LOCAL-ONLY DEMO CV. Enabled in development only; ALWAYS
-  // disabled in production. Served from local-assets/cv-demo (not public/)
-  // by /api/cv-demo; the PDF is not committed. Replace with the original
-  // CV + CV_PATH in production after launch checks. See src/lib/cv.ts.
-  cvUrl: process.env.NODE_ENV === "production" ? null : DEMO_CV_URL,
-  // Confirmed download filename (demo is clearly named DEMO, not official).
-  cvDownloadName: "Tariqul-Islam-DEMO-CV.pdf",
+  // Phase 17.3: original client portrait (public/profile/tariqul-islam.jpg).
+  // In production this is the source; in development the local-only photo
+  // (if present) takes priority via resolveLocalPhotoSrc(). See
+  // hero-section.tsx + local-assets/README.md.
+  image: "/profile/tariqul-islam.jpg",
+  // Phase 17.5: official client CV at public/cv/tariqul-islam-cv.pdf,
+  // byte-identical to the client-supplied original (client-approved for
+  // public download). The separate local-only demo CV remains dev-only
+  // via /api/cv-demo and is never committed or deployed. See src/lib/cv.ts.
+  cvUrl: CV_PATH,
+  // Confirmed download filename for the official CV.
+  cvDownloadName: "Tariqul-Islam-CV.pdf",
   // Confirmed public professional contact channels.
   socials: [
     {
@@ -99,18 +97,21 @@ export const navItems: NavItem[] = allNavItems.filter((item) => {
 });
 
 /**
- * Phase 10 — verified client content migration.
+ * Phase 10 — verified client content migration; Phase 17.3 — updated to
+ * the client's official CV (primary source).
  * Only confirmed professional information; no fictional biography. Fields
  * without a confirmed source stay empty rather than invented.
  */
 export const about: AboutContent = {
-  // Full approved professional summary from Profile.pdf (verbatim apart from
-  // grammar/spacing fixes). This is the only place the full summary is shown.
+  // Full "About Me" summary from the client's official CV (Phase 17.3).
+  // This is the only place the full summary is shown.
   biography: professionalSummary,
-  // Phase 14: approved visitor-facing overview; no internal source references.
+  // Phase 17.3: all six CV employers.
   careerOverview:
-    "Career experience across AssetsFX, SCG Corporations, Center of Digital Marketing, and Digicon Technologies Ltd. See the Experience section for full dates.",
-  // No confirmed professional-philosophy statement was supplied.
-  philosophy: "",
+    "Career experience across AssetsFX, SCG Corporations, RMC Digital, Cottage Home Care Services, Center of Digital Marketing, and Digicon. See the Experience section for full dates.",
+  // Phase 17.3: interests from the CV's Hobbies and Interests section,
+  // rendered in the About section.
+  philosophy:
+    "Communication, hosting and public speaking — and learning about people's personalities, philosophies and journeys.",
   isPlaceholder: false,
 };

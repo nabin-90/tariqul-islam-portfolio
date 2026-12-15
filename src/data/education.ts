@@ -7,24 +7,22 @@ export const educationCopy: SectionCopy = {
 };
 
 /**
- * Verified education records (client-approved; source: Profile.pdf).
- *
- * Phase 14: the client approved the wording and dates exactly as documented
- * in Profile.pdf. Do not simplify or alter these records (e.g. "Hons" and
- * "H.S.C." are intentional, and "General" is part of the first qualification).
+ * Education records from the client's official CV (primary source,
+ * Phase 17.3). Dates are presented month-year only, as in the CV;
+ * day-level dates are not published.
  */
 export const education: EducationItem[] = [
   {
     institution: "Uttara University",
-    qualification: "Hons in English, English Language and Literature, General",
-    startDate: "2018",
+    qualification: "Bachelor of Arts in English",
+    startDate: "June 2018",
     endDate: "June 2022",
   },
   {
     institution:
-      "Jatir Janak Bangabandhu Sheikh Mujibur Rahman Government College",
-    qualification: "H.S.C., Science",
-    startDate: "April 2015",
-    endDate: "March 2017",
+      "Jatir Janak Bangabandhu Sheikh Mujibur Rahman Govt. College",
+    qualification: "Higher Secondary School Certificate",
+    startDate: "January 2017",
+    endDate: "January 2018",
   },
 ];

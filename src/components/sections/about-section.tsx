@@ -33,7 +33,7 @@ export function AboutSection() {
 
               {about.philosophy && (
                 <div>
-                  <dt className="text-eyebrow">Professional philosophy</dt>
+                  <dt className="text-eyebrow">Interests</dt>
                   <dd className="mt-3 text-sm leading-6 text-muted">
                     {about.philosophy}
                   </dd>
