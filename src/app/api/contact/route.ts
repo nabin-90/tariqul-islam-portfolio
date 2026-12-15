@@ -6,6 +6,7 @@ import {
   type ContactResponse,
 } from "@/lib/contact";
 import { checkContactRateLimit, getClientIp } from "@/lib/rate-limit";
+import { getContactEmailConfig, sendContactEmail } from "@/lib/contact-email";
 
 export const runtime = "nodejs";
 
@@ -90,51 +91,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const destination = process.env.CONTACT_EMAIL;
-  const sender = process.env.FROM_EMAIL;
-
-  if (!apiKey || !destination || !sender) {
+  // EmailJS (server-side SDK, Phase 18.3). Recipient and sender are fixed
+  // by the EmailJS service/template; the visitor's address is passed only
+  // as the reply_to template parameter (see lib/contact-email.ts).
+  const emailConfig = getContactEmailConfig();
+  if (!emailConfig) {
     // Never report success when email delivery is not configured.
     return errorResponse("The contact form is not configured yet. Please try again later.", 503);
   }
 
-  const { name, email, subject, message } = parsed.data;
-  const submittedAt = new Date().toISOString();
-  const safeName = name.replace(/[\r\n]+/g, " ");
-  const safeSubject = subject.replace(/[\r\n]+/g, " ");
-
-  // Plain text only: visitor-supplied content cannot inject HTML into the email.
-  const text = [
-    `Name: ${safeName}`,
-    `Email: ${email}`,
-    `Subject: ${safeSubject}`,
-    `Submitted: ${submittedAt}`,
-    "",
-    "Message:",
-    message,
-  ].join("\n");
-
   try {
-    const resendResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: sender,
-        to: [destination],
-        reply_to: email,
-        subject: `Portfolio enquiry: ${safeSubject}`,
-        text,
-      }),
-    });
-
-    if (!resendResponse.ok) {
-      return errorResponse("Your message could not be sent. Please try again.", 502);
-    }
-
+    await sendContactEmail(parsed.data, emailConfig);
     return NextResponse.json({ ok: true } satisfies ContactResponse);
   } catch {
     // Avoid logging request contents, which may contain personal information.

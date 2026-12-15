@@ -26,7 +26,7 @@ Premium, responsive personal portfolio built with **Next.js App Router**, **Type
 - [Framer Motion](https://www.framer.com/motion/) (`m` + `LazyMotion`/`domAnimation`, `useReducedMotion`; no added animation dependency)
 - [lucide-react](https://lucide.dev/) icons
 - [zod](https://zod.dev/) validation (shared client/server schema + server re-validation)
-- [Resend](https://resend.com/) transactional email for the contact form (optional; safe 503 when unconfigured)
+- [EmailJS](https://www.emailjs.com/) (`@emailjs/nodejs`, server-side) email delivery for the contact form (optional; safe 503 when unconfigured)
 - CSS-variable design tokens (`src/app/globals.css`) for light/dark theming
 
 No animation dependency was added; existing dependencies are reused. `npm audit` reports 0 vulnerabilities.
@@ -41,7 +41,7 @@ npm run dev
 
 Open http://localhost:3000.
 
-> The site renders and is fully navigable without any environment variables. Only contact **email delivery** requires Resend credentials, and the form fails safe (HTTP 503, clear message) when they are missing.
+> The site renders and is fully navigable without any environment variables. Only contact **email delivery** requires EmailJS credentials, and the form fails safe (HTTP 503, clear message) when they are missing.
 
 ## Development commands
 
@@ -60,18 +60,19 @@ Copy `.env.example` to `.env.local`. Never commit `.env.local`; it is git-ignore
 | Variable | Required | Scope | Purpose |
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Recommended | Public | Canonical production URL (e.g. `https://example.com`). Used for `metadataBase`, canonical URL, Open Graph `url`, sitemap, `robots.txt` sitemap link, and Person structured data. Falls back to `http://localhost:3000`. **No production domain is configured in this repo.** |
-| `RESEND_API_KEY` | For email | **Server-only** | Resend API key. Never expose to the client; never prefix with `NEXT_PUBLIC_`. |
-| `CONTACT_EMAIL` | For email | **Server-only** | Destination inbox that receives contact submissions. |
-| `FROM_EMAIL` | For email | **Server-only** | Sender address/domain **already verified** in Resend. Do not assume an unverified domain. |
+| `EMAILJS_SERVICE_ID` | For email | **Server-only** | EmailJS service ID (mail service connected in the dashboard). |
+| `EMAILJS_TEMPLATE_ID` | For email | **Server-only** | EmailJS template ID (fixed recipient + Reply-To template). |
+| `EMAILJS_PUBLIC_KEY` | For email | **Server-only** | EmailJS public key. |
+| `EMAILJS_PRIVATE_KEY` | For email | **Server-only** | EmailJS private key (server-side API access). Never expose to the client; never prefix with `NEXT_PUBLIC_`. |
 
-Contact-form email delivery requires **all three** of `RESEND_API_KEY`, `CONTACT_EMAIL`, `FROM_EMAIL`. If any is missing the API returns `503` and **never reports a false success**.
+Contact-form email delivery requires **all four** of `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY`. If any is missing the API returns `503` and **never reports a false success**.
 
-## Resend configuration
+## EmailJS configuration
 
-1. Create a [Resend](https://resend.com/) account and add + verify a sending domain or address you want to use for `FROM_EMAIL`.
-2. Create a Resend API key and set `RESEND_API_KEY` in `.env.local` (dev) or in your host env (prod).
-3. Set `CONTACT_EMAIL` to the inbox that should receive enquiries.
-4. Set `FROM_EMAIL` to a verified sender, e.g. `Portfolio <notifications@your-verified-domain.com>`.
+1. Create an [EmailJS](https://www.emailjs.com/) account and connect the intended mailbox as an email service (official OAuth flow).
+2. Create a contact-form template: fixed recipient (your inbox), sender = connected service, **Reply-To** mapped to the `reply_to` template parameter, plain-text body using `from_name` / `reply_to` / `subject` / `message`.
+3. Enable **Hybrid / Server-side** API access (private key) in account settings.
+4. Set the four `EMAILJS_*` variables in `.env.local` (dev) or in your host env (prod). Never expose the private key to the browser.
 5. Submit a real message through `/#contact` and confirm delivery + `Reply-To`.
 
 ## Contact form
@@ -82,8 +83,8 @@ Contact-form email delivery requires **all three** of `RESEND_API_KEY`, `CONTACT
 - States: idle → submitting ("Sending…", duplicate submissions blocked) → success (`role="status"`, only after confirmed server success; form reset) → error (`role="alert"`, input preserved, retry allowed; per-field errors; safe generic messages).
 - Loading state, disabled submit while sending, `min-h-11` target, keyboard + screen-reader support.
 - Hidden honeypot `website` field; `Content-Type` enforcement; **16 KB** body limit; JSON-only; safe error responses (no internals); no sensitive logging.
-- Visitor email is used as **Reply-To**, never as `From`; email bodies are **plain text** (no HTML injection); header injection safe; `from`/`to` from env only.
-- `RESEND_API_KEY` is read **server-side only** inside the route; nothing secret is shipped to the browser.
+- Visitor email is used as **Reply-To**, never as `From`; email bodies are **plain text** (no HTML injection); header injection safe; recipient/sender are fixed in the EmailJS template (never visitor-controlled).
+- EmailJS keys (incl. the private key) are read **server-only** in `src/lib/contact-email.ts`; nothing secret is shipped to the browser.
 
 ### API contract
 
@@ -93,17 +94,17 @@ Contact-form email delivery requires **all three** of `RESEND_API_KEY`, `CONTACT
 { "name": "Jane Doe", "email": "jane@example.com", "subject": "Enquiry", "message": "Hello, I would like to connect.", "website": "" }
 ```
 
-- `200 { "ok": true }` — accepted by Resend.
+- `200 { "ok": true }` — accepted by EmailJS.
 - `400` — validation failure / honeypot, with optional `fieldErrors`.
 - `413` — body exceeds 16 KB.
 - `415` — non-JSON content type.
 - `503` — email not configured.
-- `502` — Resend / network failure.
+- `502` — EmailJS / network failure.
 - `405` — non-POST method.
 
-Names/emails/subjects/messages are trimmed + length-limited; malformed input rejected. Plain-text email; `Reply-To` = visitor; `from`/`to` from env. Hidden `website` honeypot.
+Names/emails/subjects/messages are trimmed + length-limited; malformed input rejected. Plain-text email; `Reply-To` = sanitized visitor email; recipient/sender fixed in the EmailJS template. Hidden `website` honeypot.
 
-**Abuse protection:** honeypot + size + type + validation. **There is no distributed rate limiter** (serverless-safe rate limiting would need an external service, e.g. Upstash/Vercel KV); do not claim full production-grade abuse protection. CAPTCHA is intentionally not used.
+**Abuse protection:** honeypot + size + type + validation + distributed Upstash rate limiting (5 requests / 10 minutes / IP, fail-closed in production). CAPTCHA is intentionally not used.
 
 ### Testing the API locally
 
@@ -170,7 +171,7 @@ npm run start   # http://localhost:3000
 1. **Import** the Git repo in Vercel (Framework preset **Next.js**; root = repo root; `npm ci` + `npm run build` auto-detected). Ensure **Node.js >= 20.9.0** (project `engines`; pick Node 20 LTS or 22/24 in Project Settings).
 2. **Set environment variables** (Production + Preview as needed), **server-only** for secrets:
    - `NEXT_PUBLIC_SITE_URL` = real production URL (e.g. `https://your-domain.com`, no trailing slash) → canonical/sitemap/OG.
-   - `RESEND_API_KEY`, `CONTACT_EMAIL`, `FROM_EMAIL` (verified in Resend). Secrets stay server-only.
+   - `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY` (see EmailJS configuration above). Secrets stay server-only.
    - **Rebuild after changing `NEXT_PUBLIC_*`.**
 3. **CV:** commit `public/cv/tariqul-islam-cv.pdf` + set `profile.cvUrl`, or host externally + point `cvUrl` at it.
 4. **Deploy**, then verify (below).
@@ -184,8 +185,8 @@ npm run start   # http://localhost:3000
 - [ ] `NEXT_PUBLIC_SITE_URL` matches deployed origin; canonical + OG + sitemap + JSON-LD `url` correct.
 - [ ] Light + dark; theme persists; no theme flash; contrast.
 - [ ] Responsive 320→1440; no horizontal overflow; mobile menu; back-to-top; active nav; sticky header offset; reduced motion.
-- [ ] Contact form: client + server validation; empty/invalid rejected; honeypot; loading; success **only** after real Resend `200`; error preserves input; no duplicate submit.
-- [ ] Contact API: `POST /api/contact` → 200 only when Resend accepts; `400/413/415/502/503` safe; `RESEND_API_KEY`/`CONTACT_EMAIL`/`FROM_EMAIL` set server-side; no secrets in client bundle; verify a real email arrives + `Reply-To`.
+- [ ] Contact form: client + server validation; empty/invalid rejected; honeypot; loading; success **only** after real EmailJS `200`; error preserves input; no duplicate submit.
+- [ ] Contact API: `POST /api/contact` → 200 only when EmailJS accepts; `400/413/415/502/503` safe; `EMAILJS_*` set server-side; no secrets in client bundle; verify a real email arrives + `Reply-To`.
 - [ ] CV: `GET /cv/tariqul-islam-cv.pdf` → 200 + `application/pdf` if enabled; download filename; else control disabled.
 - [ ] No external links broken; `noopener noreferrer`; alt text.
 - [ ] No `.env*` secrets committed; `.gitignore` intact.
